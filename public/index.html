@@ -923,5 +923,73 @@ draw = function () {
 };
 draw();
 </script>
+<script>
+// Adicionais pagos, geração de tamanhos e simulador de promoção
+let promo = { id: '', canal: 'f', desc: 10 };
+const precoAdic = (a) => {
+  const x = calc(novo()), i = ins(a.i), k = i && U[a.u][0] == U[i.un][0] ? linha(a) : 0, m = S.cfg.margem / 100, mk = S.cfg.met == 'markup';
+  const sug = (t) => { const v = mk ? (k * (1 + m)) / (1 - t) : k / (1 - t - m); return k && v > 0 && isFinite(v) ? arred(v) : 0; };
+  const pd = a.pd || sug(x.tv), pf = a.pf || sug(x.t);
+  return { k, pd, pf, ld: pd * (1 - x.tv) - k, lf: pf * (1 - x.t) - k };
+};
+V.Adicionais = () => `<div class="c"><h2>Novo adicional</h2><div class="gr">${fld('anome', 'Nome', '')}<label>Insumo<select name="ains">${opt(S.ins.map((i) => [i.id, `${i.nome} (${i.un})`]), '')}</select></label>${fld('aq', 'Quantidade da porção', '', 'text', 'inputmode="decimal"')}<label>Unidade<select name="au">${opt(Object.keys(U), 'g')}</select></label>${fld('apd', 'Preço direto (vazio = sugerido)', '', 'text', 'inputmode="decimal"')}${fld('apf', 'Preço iFood (vazio = sugerido)', '', 'text', 'inputmode="decimal"')}</div><p>${btn('ad-salvar', 'Salvar adicional', '', 'pri')}</p></div>
+  <div id="ti">${(S.adic || []).map((a) => { const x = precoAdic(a); return `<article class="c"><h2>${esc(a.nome)}</h2><small>${a.q} ${a.u} de ${esc(ins(a.i)?.nome || 'insumo excluído')}</small><div class="precos"><div class="preco">Venda direta<b>${R(x.pd)}</b></div><div class="preco if">iFood<b>${R(x.pf)}</b></div><span class="${x.ld < 0 ? 'no' : 'ok'}">Lucro <b>${R(x.ld)}</b></span><span class="${x.lf < 0 ? 'no' : 'ok'}">Lucro <b>${R(x.lf)}</b></span></div>Custo: <b>${R(x.k)}</b><div class="acoes">${btn('ad-excluir', 'Excluir', a.id)}</div></article>`; }).join('') || '<p>Nenhum adicional ainda.</p>'}</div>`;
+function resultadoPromo() {
+  const p = S.prod.find((q) => q.id == promo.id);
+  if (!p) return '<p>Salve um produto para simular uma promoção.</p>';
+  const x = prat(p), dir = promo.canal == 'd', cheio = dir ? x.pd : x.pf, t = dir ? x.tv : x.t, fx = dir ? 0 : x.fx;
+  const preco = cheio * (1 - Math.min(promo.desc, 100) / 100), r = res(preco, x.k, t, fx);
+  const max = Math.max(0, 1 - (x.k + fx) / (1 - t) / cheio);
+  return `<div class="gr">${kpi('Preço com desconto', R(preco))}${kpi('Lucro por unidade', R(r.l), r.l < 0 ? 'no' : 'ok')}${kpi('Margem', pc(r.m))}${kpi('Desconto máximo sem prejuízo', pc(Math.floor(max * 1000) / 1000))}</div><p>Preço sem desconto: ${R(cheio)}. Considera o desconto pago pela loja.</p>`;
+}
+V.Promoção = () => {
+  if (!S.prod.some((p) => p.id == promo.id)) promo.id = S.prod[0]?.id || '';
+  return `<div class="c"><div class="gr"><label>Produto<select data-pr="id">${opt(S.prod.map((p) => [p.id, `${p.nome} ${p.tam}`]), promo.id)}</select></label><label>Canal<select data-pr="canal">${opt([['f', 'iFood'], ['d', 'Venda direta']], promo.canal)}</select></label><label>Desconto (%)<input data-pr="desc" value="${promo.desc}" inputmode="decimal"></label></div></div><div id="rp">${resultadoPromo()}</div>`;
+};
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset.pr;
+  if (!k) return;
+  promo[k] = k == 'desc' ? num(e.target.value) : e.target.value;
+  $('#rp').innerHTML = resultadoPromo();
+});
+// captura: trata estes botões antes dos outros cliques
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]'), a = b?.dataset.a;
+  if (!a || !/^(ad|tm)-/.test(a)) return;
+  e.stopPropagation();
+  const v = (n) => $(`#m [name="${n}"]`).value, id_ = b.dataset.i;
+  if (a == 'ad-salvar') {
+    const i = ins(v('ains')), q = num(v('aq'));
+    if (!v('anome').trim() || !i || !q) return msg('Informe nome, insumo e quantidade.');
+    if (U[v('au')][0] != U[i.un][0]) return msg(`Use uma unidade compatível com ${i.un}.`);
+    (S.adic = S.adic || []).push({ id: id(), nome: v('anome'), i: i.id, q, u: v('au'), pd: num(v('apd')), pf: num(v('apf')) });
+    save('Adicional salvo'); draw();
+  } else if (a == 'ad-excluir') {
+    if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmar exclusão'; return; }
+    S.adic = S.adic.filter((x) => x.id != id_); save('Adicional excluído'); draw();
+  } else if (a == 'tm-abrir') {
+    const p = S.prod.find((q) => q.id == id_), base = `${p.tam} ${p.nome}`.match(/\d+/)?.[0] || '';
+    $('#tamanhos')?.remove();
+    b.closest('article').insertAdjacentHTML('beforeend', `<div id="tamanhos">${fld('tbase', 'Tamanho atual (ml)', base, 'text', 'inputmode="numeric"')}${fld('tnovos', 'Criar tamanhos (ml)', base == '300' ? '500, 700' : '300, 700')}<p>${btn('tm-gerar', 'Criar', id_, 'pri')}</p></div>`);
+  } else if (a == 'tm-gerar') {
+    const p = S.prod.find((q) => q.id == id_), base = num(v('tbase')), novos = v('tnovos').split(/\D+/).map(Number).filter((n) => n > 0 && n != base);
+    if (!base || !novos.length) return msg('Informe o tamanho atual e os novos.');
+    for (const n of novos) {
+      const c = { ...structuredClone(p), id: id(), tam: `${n} ml`, nome: p.nome.replace(/\s*\d+\s*(ml)?$/i, '') + ` ${n}`, pd: 0, pf: 0, data: hoje() };
+      c.items.forEach((l) => { if (U[l.u][0] != 'un') l.q = Math.round((l.q * n * 100) / base) / 100; });
+      const x = calc(c);
+      S.prod.push({ ...c, pd: x.d, pf: x.f, k0: x.k });
+    }
+    save('Tamanhos criados. Confira o copo e a tampa de cada um.'); draw();
+  }
+}, true);
+const desenharFim = draw;
+draw = function () {
+  desenharFim();
+  $('#nav [data-i="Simulador"]').insertAdjacentHTML('afterend', btn('tab', '➕ Adicionais', 'Adicionais', tab == 'Adicionais' ? 'on' : '') + btn('tab', '🏷️ Promoção', 'Promoção', tab == 'Promoção' ? 'on' : ''));
+  if (tab == 'Produtos') document.querySelectorAll('#ti [data-a="du"]').forEach((b) => b.insertAdjacentHTML('afterend', btn('tm-abrir', 'Gerar tamanhos', b.dataset.i)));
+};
+draw();
+</script>
 </body>
 </html>
