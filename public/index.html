@@ -860,5 +860,29 @@ draw = function () {
 };
 draw();
 </script>
+<style>
+#ti{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+#ti .c{margin:0}#ti h2{margin:0;font-size:21px}#ti small{color:var(--mu);font-size:13px}
+.precos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.preco{border-radius:12px;padding:12px;background:#7e22ce;color:#fff}.preco.if{background:#b91c1c}
+.preco b{display:block;font:800 30px 'Bricolage Grotesque',sans-serif;white-space:nowrap}
+.acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.acoes button{font-size:13px;padding:7px 10px}
+.filtros{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:14px}
+</style>
+<script>
+// Produtos em cartões
+V.Produtos = () => {
+  const lista = S.prod.map((p) => { const x = prat(p); return { p, x, nome: p.nome, k: x.k, pd: x.pd, l: x.D.l }; })
+    .sort((a, b) => (S.ord && S.ord != 'nome' ? a[S.ord] - b[S.ord] : a.nome.localeCompare(b.nome)));
+  const lucro = (p, r) => `<span class="${cls(r.m, p.met == 'markup' ? 0 : p.m)}">Lucro <b>${R(r.l)}</b> (${pc(r.m)})</span>`;
+  return `<div class="filtros">${fld('busca', 'Pesquisar por nome ou categoria', busca)}<label>Ordenar por<select name="ord">${opt([['nome', 'Nome'], ['k', 'Custo'], ['pd', 'Preço'], ['l', 'Lucro']], S.ord)}</select></label></div>
+  <div id="ti">${lista.map(({ p, x }) => `<article class="c" data-f="${esc((p.nome + ' ' + p.cat).toLowerCase())}">
+    <h2>${esc(p.nome)}</h2><small>${esc(p.cat)} ${esc(p.tam)}</small>
+    <div class="precos"><div class="preco">Venda direta<b>${R(x.pd)}</b></div><div class="preco if">iFood<b>${R(x.pf)}</b></div>${lucro(p, x.D)}${lucro(p, x.F)}</div>
+    <div>Custo de produção: <b>${R(x.k)}</b></div><small>Custo na última aprovação: ${R(p.k0)}. Atualizado em ${p.data}</small>
+    <div class="acoes">${revisar(p) ? btn('ap', `Aprovar ${R(x.d)} e ${R(x.f)}`, p.id, 'pri') : ''}${btn('ep', 'Editar', p.id)}${btn('du', 'Duplicar', p.id)}${btn('dp', 'Excluir', p.id)}</div></article>`).join('') || '<p>Nenhum produto salvo. Monte o primeiro em Precificar.</p>'}</div>`;
+};
+draw();
+</script>
 </body>
 </html>
