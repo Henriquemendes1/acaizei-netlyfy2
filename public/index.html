@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Açaízei Precificação</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+:root {
+  --bg: #f6f2fb;
+  --card: #fff;
+  --tx: #24102f;
+  --mu: #6f5c7d;
+  --ln: #e4d8ee;
+  --p: #6b21a8;
+  --g: #15803d;
+  --y: #a16207;
+  --r: #b91c1c;
+  --side: #3b0a54;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #170b1f;
+    --card: #241231;
+    --tx: #f3eafa;
+    --mu: #b9a5c8;
+    --ln: #43295a;
+    --p: #c084fc;
+    --g: #4ade80;
+    --y: #facc15;
+    --r: #f87171;
+    --side: #0f0616;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #170b1f;
+  --card: #241231;
+  --tx: #f3eafa;
+  --mu: #b9a5c8;
+  --ln: #43295a;
+  --p: #c084fc;
+  --g: #4ade80;
+  --y: #facc15;
+  --r: #f87171;
+  --side: #0f0616;
+  color-scheme: dark;
+}
+:root {
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+* {
+  box-sizing: inherit;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font:
+    15px Figtree,
+    system-ui,
+    sans-serif;
+  display: flex;
+  min-height: 100vh;
+}
+nav {
+  background: var(--side);
+  padding: 16px 10px;
+  width: 220px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+nav b {
+  color: #fff;
+  font:
+    800 26px 'Bricolage Grotesque',
+    sans-serif;
+  padding: 0 10px 12px;
+}
+nav button {
+  background: none;
+  color: #e9d5ff;
+  text-align: left;
+  border: 0;
+}
+nav button.on {
+  background: #7e22ce;
+  color: #fff;
+  box-shadow: inset 4px 0 #4ade80;
+}
+main {
+  flex: 1;
+  padding: 20px;
+  min-width: 0;
+  max-width: 1100px;
+}
+h1,
+h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  margin: 0 0 12px;
+}
+h2 {
+  font-size: 18px;
+}
+button,
+input,
+select {
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--ln);
+  background: var(--card);
+  color: var(--tx);
+  padding: 9px 12px;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.pri {
+  background: #15803d;
+  color: #fff;
+  border-color: #15803d;
+}
+input,
+select {
+  width: 100%;
+}
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--mu);
+}
+.c {
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.gr {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.k {
+  font:
+    800 24px 'Bricolage Grotesque',
+    sans-serif;
+  display: block;
+}
+.sc {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td,
+th {
+  padding: 8px;
+  border-bottom: 1px solid var(--ln);
+  text-align: left;
+  white-space: nowrap;
+}
+td button {
+  padding: 4px 8px;
+  margin-right: 4px;
+  font-size: 13px;
+}
+.line {
+  display: grid;
+  grid-template-columns: 2fr 1fr 80px 90px 40px;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+.bar {
+  display: flex;
+  height: 22px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ln);
+  margin: 4px 0;
+}
+.bar i {
+  display: block;
+}
+.ok {
+  color: var(--g);
+}
+.av {
+  color: var(--y);
+}
+.no {
+  color: var(--r);
+}
+#msg {
+  position: fixed;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  background: var(--side);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  display: none;
+}
+@media (max-width: 700px) {
+  body {
+    display: block;
+  }
+  nav {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav b {
+    display: none;
+  }
+  main {
+    padding: 12px;
+  }
+  .line {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
+  </head>
+  <body>
+    <nav id="nav"></nav>
+    <main id="m"></main>
+    <div id="msg" role="status"></div>
+    <script>
+// Estado, unidades e armazenamento (localStorage)
+const $ = (s) => document.querySelector(s),
+  id = () => Math.random().toString(36).slice(2, 9);
+const esc = (s) =>
+  String(s ?? '').replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+  );
+const R = (v, d) =>
+  Number(v).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: d || 2,
+    maximumFractionDigits: d || 2,
+  });
+const pc = (v) => (v * 100).toFixed(1).replace('.', ',') + '%',
+  num = (v) => Math.max(0, +String(v).replace(',', '.') || 0),
+  hoje = () => new Date().toLocaleDateString('pt-BR');
+const U = {
+  kg: ['g', 1000],
+  g: ['g', 1],
+  mg: ['g', 0.001],
+  L: ['ml', 1000],
+  ml: ['ml', 1],
+  un: ['un', 1],
+};
+const CATS = ['Açaí', 'Frutas', 'Complementos', 'Caldas', 'Embalagens', 'Bebidas', 'Outros'];
+let S = {
+  ins: [],
+  prod: [],
+  cfg: {
+    loja: 'Açaízei',
+    margem: 40,
+    met: 'margem',
+    com: 0,
+    pag: 0,
+    imp: 0,
+    desc: 0,
+    entrega: 0,
+    fixa: 0,
+    outros: 0,
+    mensal: 0,
+    pedidos: 0,
+    extra: 0,
+    arred: 'nenhum',
+  },
+};
+try {
+  const s = JSON.parse(localStorage.acz);
+  if (s) S = s;
+} catch (e) {}
+let tab = 'Dashboard',
+  P,
+  edI,
+  busca = '';
+function save(t) {
+  try {
+    localStorage.acz = JSON.stringify(S);
+  } catch (e) {
+    t = 'Não foi possível salvar neste navegador. Faça um backup.';
+  }
+  if (t) msg(t);
+}
+function msg(t) {
+  const m = $('#msg');
+  m.textContent = t;
+  m.style.display = 'block';
+  clearTimeout(msg.t);
+  msg.t = setTimeout(() => (m.style.display = 'none'), 3000);
+}
+</script>
+    <script>
+// Custos, preços e taxas
+const ins = (i) => S.ins.find((x) => x.id == i),
+  unit = (i) => i.valor / (i.qtd * U[i.un][1]);
+const linha = (l) => {
+  const i = ins(l.i);
+  return i ? unit(i) * l.q * U[l.u][1] : 0;
+};
+const custo = (p) => p.items.reduce((a, l) => a + linha(l), 0) + p.extra + S.cfg.extra;
+function arred(v) {
+  const a = S.cfg.arred;
+  if (a == 'meio') return Math.ceil(v * 2 - 1e-9) / 2;
+  if (a == '90' || a == '99') {
+    const f = a / 100;
+    return Math.ceil(v - f - 1e-9) + f;
+  }
+  return Math.ceil(v * 100 - 1e-7) / 100;
+}
+function calc(p) {
+  const c = S.cfg,
+    k = custo(p),
+    m = p.m / 100,
+    mk = p.met == 'markup';
+  const t = (c.com + c.pag + c.imp + c.desc) / 100,
+    tv = c.imp / 100,
+    fx = c.entrega + c.fixa + c.outros + (c.pedidos ? c.mensal / c.pedidos : 0);
+  const d = mk ? (k * (1 + m)) / (1 - tv) : k / (1 - tv - m),
+    f = mk ? (k * (1 + m) + fx) / (1 - t) : (k + fx) / (1 - t - m);
+  const ok = (x) => (isFinite(x) && x > 0 ? arred(x) : 0);
+  return { k, t, tv, fx, d: ok(d), f: ok(f) };
+}
+const res = (pr, k, pct, fx) => {
+  const tx = pr * pct + fx,
+    l = pr - tx - k;
+  return { tx, l, m: pr ? l / pr : 0, a: k ? l / k : 0 };
+};
+function prat(p) {
+  const x = calc(p),
+    pd = p.pd || x.d,
+    pf = p.pf || x.f;
+  return { ...x, pd, pf, D: res(pd, x.k, x.tv, 0), F: res(pf, x.k, x.t, x.fx) };
+}
+const revisar = (p) => {
+  const x = calc(p);
+  return Math.abs(x.d - p.pd) > 0.005 || Math.abs(x.f - p.pf) > 0.005;
+};
+const cls = (m, a) => (m < 0 ? 'no' : m * 100 < a - 0.05 ? 'av' : 'ok');
+const bar = (pr, k, tx, l) => {
+  const T = Math.max(pr, k + tx) || 1;
+  return `<div class="bar" title="Custo, taxas e lucro"><i style="width:${(k / T) * 100}%;background:#7e22ce"></i><i style="width:${(tx / T) * 100}%;background:#f59e0b"></i><i style="width:${(Math.max(0, l) / T) * 100}%;background:#22c55e"></i></div>`;
+};
+</script>
+    <script>
+// HTML de cada aba
+const opt = (a, v) =>
+  a
+    .map((o) => {
+      const [k, n] = Array.isArray(o) ? o : [o, o];
+      return `<option value="${esc(k)}"${k == v ? ' selected' : ''}>${esc(n)}</option>`;
+    })
+    .join('');
+const fld = (n, l, v, t = 'text', at = '') =>
+  `<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${at}></label>`;
+const kpi = (l, v, c = '') => `<div class="c">${l}<span class="k ${c}">${v}</span></div>`;
+const btn = (a, t, i = '', c = '') =>
+  `<button data-a="${a}" data-i="${i}" class="${c}">${t}</button>`;
+const novo = () => ({
+  id: '',
+  nome: '',
+  cat: 'Açaí no copo',
+  tam: '',
+  desc: '',
+  items: [],
+  extra: 0,
+  m: S.cfg.margem,
+  met: S.cfg.met,
+  pd: 0,
+  pf: 0,
+});
+const V = {
+  Dashboard() {
+    const a = S.prod.map((p) => ({ p, x: prat(p) })),
+      n = a.length,
+      av = (f) => (n ? a.reduce((s, o) => s + f(o.x), 0) / n : 0),
+      o = [...a].sort((x, y) => y.x.D.m - x.x.D.m),
+      mx = Math.max(1, ...a.map((q) => Math.max(q.x.pd, q.x.pf)));
+    return `<div class="gr">${kpi('Insumos', S.ins.length)}${kpi('Produtos', n)}${kpi('Custo médio', R(av((x) => x.k)))}${kpi('Preço médio', R(av((x) => x.pd)))}${kpi('Lucro médio', R(av((x) => x.D.l)), 'ok')}${kpi('Margem média', pc(av((x) => x.D.m)))}${kpi('Maior margem', n ? esc(o[0].p.nome) : '–')}${kpi('Menor margem', n ? esc(o[n - 1].p.nome) : '–')}${kpi('Para revisar', S.prod.filter(revisar).length, 'av')}</div><div class="c"><h2>Venda direta e iFood por produto</h2><p>Roxo é custo, laranja são taxas e verde é lucro.</p>${a.map(({ p, x }) => `<b>${esc(p.nome)}</b><div style="width:${(x.pd / mx) * 100}%">${bar(x.pd, x.k, x.D.tx, x.D.l)}</div>Direta ${R(x.pd)}, lucro ${R(x.D.l)}<div style="width:${(x.pf / mx) * 100}%">${bar(x.pf, x.k, x.F.tx, x.F.l)}</div>iFood ${R(x.pf)}, lucro ${R(x.F.l)}<br><br>`).join('') || 'Cadastre os insumos e salve o primeiro produto. Ou ' + btn('demo', 'carregue dados de exemplo')}</div>`;
+  },
+  Insumos() {
+    const i = ins(edI) || {
+      nome: '',
+      cat: 'Açaí',
+      valor: '',
+      qtd: '',
+      un: 'kg',
+      data: new Date().toISOString().slice(0, 10),
+    };
+    return `<form class="c" id="fi"><h2>${edI ? 'Editar' : 'Novo'} insumo</h2><div class="gr">${fld('nome', 'Nome', i.nome, 'text', 'required')}<label>Categoria<select name="cat">${opt(CATS, i.cat)}</select></label>${fld('valor', 'Valor pago (R$)', i.valor, 'text', 'inputmode="decimal" required')}${fld('qtd', 'Quantidade', i.qtd, 'text', 'inputmode="decimal" required')}<label>Unidade<select name="un">${opt(Object.keys(U), i.un)}</select></label>${fld('data', 'Data da compra', i.data, 'date')}</div><p><button class="pri">Salvar insumo</button></p></form><div class="c sc">${fld('busca', 'Pesquisar por nome ou categoria', busca)}<table id="ti"><tr><th>Insumo<th>Categoria<th>Compra<th>Custo unitário<th>Histórico<th></tr>${S.ins
+      .map(
+        (i) =>
+          `<tr data-f="${esc((i.nome + ' ' + i.cat).toLowerCase())}"><td>${esc(i.nome)}<td>${esc(i.cat)}<td>${R(i.valor)} / ${i.qtd} ${i.un}<td>${R(unit(i), 4)} por ${U[i.un][0]}<td>${(
+            i.hist || []
+          )
+            .slice(-3)
+            .map((h) => h.data + ': ' + R(h.valor))
+            .join('<br>')}<td>${btn('ei', 'Editar', i.id)}${btn('di', 'Excluir', i.id)}`,
+      )
+      .join('')}</table></div>`;
+  },
+  Precificar() {
+    P = P || novo();
+    return `<div class="c"><h2>Ficha técnica</h2><div class="gr">${fld('nome', 'Nome do produto', P.nome)}${fld('cat', 'Categoria', P.cat)}${fld('tam', 'Tamanho', P.tam)}${fld('desc', 'Descrição', P.desc)}</div><h2 style="margin-top:14px">Receita</h2>${P.items
+      .map((l, n) => {
+        const i = ins(l.i),
+          us = Object.keys(U).filter((u) => U[u][0] == U[i.un][0]);
+        return `<div class="line"><select data-l="${n}" data-k="i" aria-label="Insumo">${opt(
+          S.ins.map((x) => [x.id, x.nome]),
+          l.i,
+        )}</select><input data-l="${n}" data-k="q" value="${l.q}" inputmode="decimal" aria-label="Quantidade"><select data-l="${n}" data-k="u" aria-label="Unidade">${opt(us, l.u)}</select><b>${R(linha(l))}</b>${btn('rl', '✕', n)}</div>`;
+      })
+      .join(
+        '',
+      )}${btn('al', 'Adicionar insumo')}<div class="gr" style="margin-top:14px">${fld('extra', 'Extras deste produto em R$ (só o que não está na receita)', P.extra, 'text', 'inputmode="decimal"')}${fld('m', 'Lucro desejado (%)', P.m, 'number', 'min="0" list="ml"')}<label>Método<select name="met">${opt(
+      [
+        ['margem', 'Margem sobre a venda'],
+        ['markup', 'Markup sobre o custo'],
+      ],
+      P.met,
+    )}</select></label>${fld('pd', 'Preço direto manual (vazio = sugerido)', P.pd || '', 'text', 'inputmode="decimal"')}${fld('pf', 'Preço iFood manual (vazio = sugerido)', P.pf || '', 'text', 'inputmode="decimal"')}</div><datalist id="ml">${opt([20, 30, 40, 50, 60])}</datalist><p>Margem: o lucro é uma parte do preço. Markup: o lucro é um acréscimo sobre o custo.</p></div><div id="out"></div>${btn('sp', 'Salvar produto', '', 'pri')} ${btn('np', 'Limpar')}`;
+  },
+  Produtos() {
+    return `<div class="c sc">${fld('busca', 'Pesquisar por nome ou categoria', busca)}<label>Ordenar por<select name="ord">${opt(
+      [
+        ['nome', 'Nome'],
+        ['k', 'Custo'],
+        ['pd', 'Preço'],
+        ['l', 'Lucro'],
+      ],
+      S.ord,
+    )}</select></label><table id="ti"><tr><th>Produto<th>Custo<th>Direta<th>iFood<th>Lucro<th>Margem<th>Atualizado<th></tr>${S.prod
+      .map((p) => {
+        const x = prat(p);
+        return { p, x, nome: p.nome, k: x.k, pd: x.pd, l: x.D.l };
+      })
+      .sort((a, b) =>
+        S.ord && S.ord != 'nome' ? a[S.ord] - b[S.ord] : a.nome.localeCompare(b.nome),
+      )
+      .map(
+        ({ p, x }) =>
+          `<tr data-f="${esc((p.nome + ' ' + p.cat).toLowerCase())}"><td><b>${esc(p.nome)}</b><br>${esc(p.cat)} ${esc(p.tam)}<td>${R(x.k)}<br><small>${x.k - p.k0 > 0.004 ? '▲ ' : p.k0 - x.k > 0.004 ? '▼ ' : ''}antes ${R(p.k0)}</small><td>${R(x.pd)}<td>${R(x.pf)}<td class="${cls(x.D.m, p.met == 'markup' ? 0 : p.m)}">${R(x.D.l)}<td>${pc(x.D.m)}<td>${p.data}<td>${btn('ep', 'Ver / editar / simular', p.id)}${btn('du', 'Duplicar', p.id)}${btn('dp', 'Excluir', p.id)}${revisar(p) ? btn('ap', `Aprovar ${R(x.d)} e ${R(x.f)}`, p.id, 'pri') : ''}`,
+      )
+      .join('')}</table></div>`;
+  },
+  Configurações() {
+    const c = S.cfg,
+      n = (k, l) => fld(k, l, c[k], 'text', 'inputmode="decimal"');
+    return `<form class="c" id="fc"><h2>Loja e taxas</h2><div class="gr">${fld('loja', 'Nome da loja', c.loja)}${n('margem', 'Lucro padrão (%)')}<label>Método padrão<select name="met">${opt(['margem', 'markup'], c.met)}</select></label>${n('com', 'Comissão iFood (%)')}${n('pag', 'Pagamento on-line (%)')}${n('imp', 'Impostos (%)')}${n('desc', 'Promoção da loja no iFood (%)')}${n('entrega', 'Entrega por pedido (R$)')}${n('fixa', 'Taxa fixa por pedido (R$)')}${n('outros', 'Outros variáveis (R$)')}${n('mensal', 'Mensalidade iFood (R$)')}${n('pedidos', 'Pedidos por mês (rateio)')}${n('extra', 'Custo operacional por produto (R$)')}<label>Arredondamento<select name="arred">${opt(
+      [
+        ['nenhum', 'Sem arredondar'],
+        ['meio', 'Múltiplos de R$ 0,50'],
+        ['90', 'Final ,90'],
+        ['99', 'Final ,99'],
+      ],
+      c.arred,
+    )}</select></label></div><p><button class="pri">Salvar configurações</button></p></form><div class="c"><h2>Exportar e backup</h2>${btn('ci', 'Insumos (CSV)')} ${btn('cp', 'Produtos (CSV)')} ${btn('bk', 'Baixar backup')}<p><label>Restaurar backup (substitui os dados atuais)<input type="file" id="rs" accept=".json"></label></p></div>`;
+  },
+};
+function out() {
+  const x = prat(P),
+    card = (n, pr, r, s, fx) =>
+      `<div class="c"><h2>${n}</h2><span class="k">${R(pr)}</span>Sugerido: ${s ? R(s) : 'percentuais inválidos (somam 100% ou mais)'}${bar(pr, x.k, r.tx, r.l)}Taxas: ${R(r.tx)}<br>Lucro: <b class="${cls(r.m, P.met == 'markup' ? 0 : P.m)}">${R(r.l)}</b><br>Margem: ${pc(r.m)}<br>Acréscimo sobre o custo: ${pc(r.a)}</div>`;
+  const same = res(x.pd, x.k, x.t, x.fx);
+  $('#out').innerHTML =
+    `<div class="gr">${kpi('Custo de produção', R(x.k))}${card('Venda direta', x.pd, x.D, x.d)}${card('iFood', x.pf, x.F, x.f)}</div><p>Se cobrar ${R(x.pd)} também no iFood, o lucro fica em <b>${R(same.l)}</b> (${R(x.D.l - same.l)} a menos).</p>`;
+}
+function draw() {
+  $('#nav').innerHTML =
+    `<b>${esc(S.cfg.loja)}</b>` +
+    [
+      ['Dashboard', '📊'],
+      ['Insumos', '🧺'],
+      ['Precificar', '🧮'],
+      ['Produtos', '🥣'],
+      ['Configurações', '⚙️'],
+    ]
+      .map(([t, i]) => btn('tab', i + ' ' + t, t, t == tab ? 'on' : ''))
+      .join('') +
+    btn('th', '🌓 Claro/escuro');
+  $('#m').innerHTML = `<h1>${tab}</h1>` + V[tab]();
+  if (tab == 'Precificar') out();
+  filtra();
+}
+function filtra() {
+  document
+    .querySelectorAll('#ti [data-f]')
+    .forEach((r) => (r.hidden = !r.dataset.f.includes(busca.toLowerCase())));
+}
+</script>
+    <script>
+// Cliques, formulários, exportação e início do app
+function arquivo(nome, dados) {
+  const url = URL.createObjectURL(new Blob([dados], { type: 'text/plain;charset=utf-8' }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: nome });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const csv = (a) =>
+  '\ufeff' +
+  a
+    .map((r) =>
+      r
+        .map(
+          (v) =>
+            '"' +
+            String(typeof v == 'number' ? v.toFixed(4).replace('.', ',') : v)
+              .replace(/^[=+@-]/, "'$&")
+              .replace(/"/g, '""') +
+            '"',
+        )
+        .join(';'),
+    )
+    .join('\n');
+function demo() {
+  const n = [
+    ['Copo 550 ml', 'Embalagens', 20, 50, 'un'],
+    ['Paçoca', 'Complementos', 45, 100, 'un'],
+    ['Leite condensado', 'Caldas', 6.5, 250, 'ml'],
+    ['Açaí tradicional', 'Açaí', 120, 10, 'kg'],
+  ];
+  S.ins = n.map(([nome, cat, valor, qtd, un]) => ({
+    id: id(),
+    nome,
+    cat,
+    valor,
+    qtd,
+    un,
+    data: '',
+    hist: [],
+  }));
+  const q = [
+    [1, 'un'],
+    [1, 'un'],
+    [50, 'ml'],
+    [400, 'g'],
+  ];
+  const p = {
+    ...novo(),
+    id: id(),
+    nome: 'Açaí Tropical',
+    tam: '550 ml',
+    items: S.ins.map((i, k) => ({ i: i.id, q: q[k][0], u: q[k][1] })),
+    data: hoje(),
+  };
+  const x = calc(p);
+  S.prod = [{ ...p, pd: x.d, pf: x.f, k0: x.k }];
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  const { a, i } = b.dataset,
+    p = S.prod.find((p) => p.id == i);
+  if (a[0] == 'd' && ['di', 'dp', 'demo'].includes(a) && a != 'demo' && !b.dataset.ok) {
+    b.dataset.ok = 1;
+    b.textContent = 'Confirmar exclusão';
+    return;
+  }
+  if (a == 'tab') {
+    tab = i;
+    busca = '';
+  } else if (a == 'th') {
+    const r = document.documentElement;
+    r.dataset.theme =
+      (r.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) ==
+      'dark'
+        ? 'light'
+        : 'dark';
+    return;
+  } else if (a == 'demo') {
+    if (S.ins.length || S.prod.length) return msg('Já existem dados cadastrados.');
+    demo();
+    save('Exemplo carregado');
+  } else if (a == 'ei') edI = i;
+  else if (a == 'di') {
+    if (S.prod.some((p) => p.items.some((l) => l.i == i)) || P?.items.some((l) => l.i == i))
+      return msg('Este insumo está em uma receita. Remova-o da receita antes.');
+    S.ins = S.ins.filter((x) => x.id != i);
+    edI = 0;
+    save('Insumo excluído');
+  } else if (a == 'al') {
+    const n = S.ins[0];
+    if (!n) return msg('Cadastre um insumo primeiro.');
+    P.items.push({ i: n.id, q: 0, u: U[n.un][0] });
+  } else if (a == 'rl') P.items.splice(i, 1);
+  else if (a == 'np') P = novo();
+  else if (a == 'sp') {
+    if (!P.nome.trim() || !P.items.length) return msg('Informe o nome e pelo menos um insumo.');
+    const x = calc(P);
+    if (!(P.pd || x.d) || !(P.pf || x.f))
+      return msg('Revise os percentuais: o preço não pode ser calculado.');
+    const n = { ...P, id: P.id || id(), pd: P.pd || x.d, pf: P.pf || x.f, k0: x.k, data: hoje() };
+    const k = S.prod.findIndex((q) => q.id == n.id);
+    k < 0 ? S.prod.push(n) : (S.prod[k] = n);
+    P = null;
+    tab = 'Produtos';
+    save('Produto salvo');
+  } else if (a == 'ep') {
+    P = structuredClone(p);
+    tab = 'Precificar';
+  } else if (a == 'du') {
+    P = { ...structuredClone(p), id: '', nome: p.nome + ' (cópia)', pd: 0, pf: 0 };
+    tab = 'Precificar';
+  } else if (a == 'dp') {
+    S.prod = S.prod.filter((q) => q != p);
+    save('Produto excluído');
+  } else if (a == 'ap') {
+    const x = calc(p);
+    if (!x.d || !x.f) return msg('Revise os percentuais.');
+    Object.assign(p, { pd: x.d, pf: x.f, k0: x.k, data: hoje() });
+    save('Novos preços aprovados');
+  } else if (a == 'ci')
+    return arquivo(
+      'insumos.csv',
+      csv([
+        ['Nome', 'Categoria', 'Valor', 'Quantidade', 'Unidade'],
+        ...S.ins.map((i) => [i.nome, i.cat, i.valor, i.qtd, i.un]),
+      ]),
+    );
+  else if (a == 'cp')
+    return arquivo(
+      'produtos.csv',
+      csv([
+        [
+          'Produto',
+          'Tamanho',
+          'Custo',
+          'Preço direto',
+          'Preço iFood',
+          'Lucro direto',
+          'Lucro iFood',
+        ],
+        ...S.prod.map((p) => {
+          const x = prat(p);
+          return [p.nome, p.tam, x.k, x.pd, x.pf, x.D.l, x.F.l];
+        }),
+      ]),
+    );
+  else if (a == 'bk') return arquivo('backup-acaizei.json', JSON.stringify(S));
+  draw();
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.name == 'busca') {
+    busca = t.value;
+    filtra();
+  }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id == 'rs') {
+    t.files[0]?.text().then((s) => {
+      try {
+        const d = JSON.parse(s);
+        if (!Array.isArray(d.ins) || !Array.isArray(d.prod) || !d.cfg) throw 0;
+        S = d;
+        P = null;
+        save('Backup restaurado');
+        draw();
+      } catch (e) {
+        msg('Arquivo de backup inválido.');
+      }
+    });
+    return;
+  }
+  if (t.name == 'ord') {
+    S.ord = t.value;
+    save();
+    return draw();
+  }
+  if (tab != 'Precificar') return;
+  const k = t.name || t.dataset.k;
+  if (t.dataset.l != null) {
+    const l = P.items[t.dataset.l];
+    if (k == 'q') l.q = num(t.value);
+    else l[k] = t.value;
+    if (k == 'i') l.u = U[ins(l.i).un][0];
+  } else if (k) P[k] = ['extra', 'm', 'pd', 'pf'].includes(k) ? num(t.value) : t.value;
+  setTimeout(draw, 150);
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  if (e.target.id == 'fi') {
+    d.valor = num(d.valor);
+    d.qtd = num(d.qtd);
+    if (!d.nome.trim() || !d.qtd || !d.valor)
+      return msg('Informe nome, valor e quantidade maiores que zero.');
+    const o = ins(edI);
+    if (o) {
+      if (U[o.un][0] != U[d.un][0] && S.prod.some((p) => p.items.some((l) => l.i == o.id)))
+        return msg('A unidade precisa ser compatível com a das receitas.');
+      if (U[o.un][0] != U[d.un][0]) P = null;
+      if (o.valor != d.valor || o.qtd != d.qtd || o.un != d.un)
+        (o.hist = o.hist || []).push({ data: hoje(), valor: o.valor });
+      Object.assign(o, d);
+    } else S.ins.push({ id: id(), ...d, hist: [] });
+    edI = 0;
+    save('Insumo salvo');
+  } else {
+    for (const k in d) if (!['loja', 'met', 'arred'].includes(k)) d[k] = num(d[k]);
+    Object.assign(S.cfg, d);
+    save('Configurações salvas');
+  }
+  draw();
+});
+draw();
+</script>
+  <style>
+@media(max-width:700px){nav{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}main{padding-bottom:90px}#msg{bottom:80px}input,select{font-size:16px}}
+@media print{nav,button,#msg{display:none!important}body{display:block;background:#fff;color:#000}.c{break-inside:avoid}}
+</style>
+<script>
+// Melhorias: simulador do mês, cálculo ao digitar, PDF, aprovação em lote e lembrete de backup
+let confirmarTodos = false;
+V.Simulador = () => {
+  S.vendas = S.vendas || {};
+  const t = { fat: 0, custo: 0, taxas: 0 };
+  const linhas = S.prod.map((p) => {
+    const x = prat(p), v = S.vendas[p.id] || { d: 0, f: 0 };
+    t.fat += v.d * x.pd + v.f * x.pf;
+    t.custo += (v.d + v.f) * x.k;
+    t.taxas += v.d * x.D.tx + v.f * x.F.tx;
+    const campo = (c, n) => `<input name="v_${p.id}_${c}" data-v="${p.id}" data-c="${c}" value="${v[c]}" inputmode="numeric" aria-label="${n} de ${esc(p.nome)}" style="width:90px">`;
+    return `<tr><td>${esc(p.nome)} ${esc(p.tam)}<td>${campo('d', 'Vendas diretas')}<td>${campo('f', 'Vendas no iFood')}<td>${R(v.d * x.D.l + v.f * x.F.l)}`;
+  }).join('');
+  const lucro = t.fat - t.custo - t.taxas - (S.fixos || 0);
+  return `<div class="gr">${kpi('Faturamento no mês', R(t.fat))}${kpi('Custo dos produtos', R(t.custo))}${kpi('Taxas', R(t.taxas))}${kpi('Lucro após despesas fixas', R(lucro), lucro < 0 ? 'no' : 'ok')}</div>
+  <div class="c">${fld('fixos', 'Despesas fixas do mês em R$ (aluguel, salários e o que não está no custo dos produtos)', S.fixos || '', 'text', 'inputmode="decimal"')}</div>
+  <div class="c sc"><table><tr><th>Produto<th>Diretas/mês<th>iFood/mês<th>Lucro</tr>${linhas}</table>${S.prod.length ? '' : '<p>Salve um produto em Precificar para simular.</p>'}</div>`;
+};
+const desenhar = draw;
+draw = function () {
+  const f = document.activeElement, y = scrollY;
+  const sel = f?.name ? `[name="${f.name}"]` : f?.dataset?.l != null ? `[data-l="${f.dataset.l}"][data-k="${f.dataset.k}"]` : null;
+  desenhar();
+  $('#nav [data-i="Produtos"]').insertAdjacentHTML('afterend', btn('tab', '📈 Simulador', 'Simulador', tab == 'Simulador' ? 'on' : ''));
+  const h = $('#m h1');
+  if (tab == 'Precificar') h.insertAdjacentHTML('afterend', `<p>${btn('pr', 'Imprimir ficha / salvar PDF')}</p>`);
+  const n = S.prod.filter(revisar).length;
+  if (tab == 'Produtos' && n) h.insertAdjacentHTML('afterend', `<p>${btn('all', confirmarTodos ? `Confirmar novos preços de ${n}` : `Aprovar todos os preços sugeridos (${n})`, '', 'pri')}</p>`);
+  if (tab == 'Dashboard' && S.prod.length && !(Date.now() - S.bk < 6048e5)) h.insertAdjacentHTML('afterend', `<div class="c">Faça um backup: seus dados merecem uma cópia. ${btn('bk', 'Baixar backup')}</div>`);
+  if (sel) { $('#m ' + sel)?.focus(); scrollTo(0, y); }
+};
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-a]')?.dataset.a;
+  if (!a) return;
+  if (a == 'pr') print();
+  if (a == 'ei') scrollTo(0, 0);
+  if (a == 'bk') { S.bk = Date.now(); save(); }
+  if (a != 'all') { if (confirmarTodos) { confirmarTodos = false; draw(); } return; }
+  if (confirmarTodos) {
+    S.prod.filter(revisar).forEach((p) => { const x = calc(p); if (x.d && x.f) Object.assign(p, { pd: x.d, pf: x.f, k0: x.k, data: hoje() }); });
+    save('Preços atualizados');
+  }
+  confirmarTodos = !confirmarTodos;
+  draw();
+});
+document.addEventListener('input', (e) => {
+  if (tab != 'Precificar') return;
+  const t = e.target, l = P.items[t.dataset.l];
+  if (t.dataset.k == 'q') { l.q = num(t.value); t.closest('.line').querySelector('b').textContent = R(linha(l)); out(); }
+  else if (['m', 'extra', 'pd', 'pf'].includes(t.name)) { P[t.name] = num(t.value); out(); }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (tab != 'Simulador') return;
+  if (t.dataset.v) (S.vendas[t.dataset.v] = S.vendas[t.dataset.v] || { d: 0, f: 0 })[t.dataset.c] = num(t.value);
+  else if (t.name == 'fixos') S.fixos = num(t.value);
+  save();
+  setTimeout(draw, 100);
+});
+draw();
+</script>
+<script>
+// Sincronização entre aparelhos
+const salvarLocal = save;
+let fila = Promise.resolve();
+const api = (opcoes = {}) => fetch('/api/dados', { cache: 'no-store', ...opcoes, headers: { 'x-senha': encodeURIComponent(localStorage.aczS || '') } });
+function entrar(aviso = '') {
+  if ($('#login')) return;
+  document.body.insertAdjacentHTML('beforeend', `<form id="login" style="position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;gap:10px;padding:20px"><h2>Senha da loja</h2><p>${aviso}</p><input type="password" aria-label="Senha" required><button class="pri">Entrar</button></form>`);
+  $('#login').onsubmit = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    localStorage.aczS = e.target.querySelector('input').value;
+    e.target.remove(); sincronizar();
+  };
+}
+async function enviar() {
+  const texto = JSON.stringify(S);
+  const r = await api({ method: 'PUT', body: JSON.stringify({ dados: S, etag: localStorage.aczE || null }) });
+  if (r.status == 401) return entrar('Senha incorreta.');
+  if (r.status == 409) return receber();
+  if (!r.ok) throw 0;
+  localStorage.aczE = (await r.json()).etag;
+  if (texto == JSON.stringify(S)) delete localStorage.aczD;
+}
+async function receber() {
+  const r = await api();
+  if (r.status == 401) return entrar(localStorage.aczS ? 'Senha incorreta.' : '');
+  if (!r.ok) throw 0;
+  const { dados, etag } = await r.json();
+  if (!dados) { delete localStorage.aczE; return enviar(); }
+  if (etag == localStorage.aczE) { if (localStorage.aczD) return enviar(); return; }
+  const conflito = localStorage.aczD;
+  if (conflito) localStorage.aczConflito = JSON.stringify(S);
+  S = dados; P = null; localStorage.aczE = etag; delete localStorage.aczD;
+  salvarLocal(conflito ? 'Outro aparelho salvou antes. Confira e refaça sua última alteração.' : 'Dados atualizados');
+  draw();
+}
+function sincronizar(acao = receber) {
+  fila = fila.then(acao).catch(() => msg('Sem conexão com o servidor. A alteração ficou neste aparelho.'));
+}
+save = function (t) { salvarLocal(t); localStorage.aczD = '1'; sincronizar(enviar); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+if (localStorage.aczS) sincronizar(); else entrar();
+</script>
+<style>
+#abrir,#fundo{display:none}
+@media(max-width:700px){
+#abrir{display:block;position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:6;font-size:20px;padding:6px 12px}
+nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:240px;z-index:8;flex-direction:column;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 10px 16px;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+nav b{display:block}
+body.menu nav{transform:none;visibility:visible}
+body.menu #fundo{display:block;position:fixed;inset:0;background:#0008;z-index:7}
+main{padding:64px 12px 24px}#msg{bottom:20px}}
+@media print{#abrir,#fundo{display:none!important}}
+</style>
+<button id="abrir" aria-label="Abrir menu" aria-expanded="false">☰</button><div id="fundo"></div>
+<script>
+// Menu lateral no celular
+const menu = (v) => { document.body.classList.toggle('menu', v); $('#abrir').setAttribute('aria-expanded', v); };
+$('#abrir').onclick = () => menu(true);
+$('#fundo').onclick = () => menu(false);
+$('#nav').addEventListener('click', () => menu(false));
+document.addEventListener('keydown', (e) => { if (e.key == 'Escape') menu(false); });
+// Taxas da loja: plano Básico 12%, pagamento 3,2% + 2% sobre o que sobra (4,9%), mensalidade R$ 180
+const desenharBase = draw;
+draw = function () {
+  if (!S.cfg.taxas) Object.assign(S.cfg, { com: 12, pag: 4.9, mensal: 180, taxas: 1 });
+  desenharBase();
+};
+draw();
+</script>
+</body>
+</html>
