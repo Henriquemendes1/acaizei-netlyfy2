@@ -884,5 +884,44 @@ V.Produtos = () => {
 };
 draw();
 </script>
+<style>
+h1{font-size:30px}button{transition:filter .15s,border-color .15s}button:hover{filter:brightness(.95);border-color:var(--p)}
+button,input,select{min-height:42px}input:focus,select:focus,button:focus-visible{outline:3px solid #a855f766;outline-offset:1px}
+input,select{margin-top:4px;color:var(--tx)}summary{cursor:pointer;font:800 18px 'Bricolage Grotesque',sans-serif}
+#fi .gr{margin-top:12px}.unit{display:block;font:800 28px 'Bricolage Grotesque',sans-serif;color:var(--p);margin:8px 0 2px}
+.grupo{grid-column:1/-1;margin:14px 0 0;border-bottom:2px solid var(--ln);padding-bottom:4px}
+#resumo{position:sticky;bottom:8px;z-index:3;background:var(--side);color:#fff;border-radius:14px;padding:10px 14px;margin-top:12px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+#resumo b{display:block;font-size:20px}
+</style>
+<script>
+// Insumos em cartões, resumo fixo ao precificar e configurações agrupadas
+V.Insumos = () => {
+  const i = ins(edI) || { nome: '', cat: 'Açaí', valor: '', qtd: '', un: 'kg', data: new Date().toISOString().slice(0, 10) };
+  return `<details class="c" ${edI || !S.ins.length ? 'open' : ''}><summary>${edI ? 'Editar insumo' : '+ Novo insumo'}</summary><form id="fi"><div class="gr">${fld('nome', 'Nome', i.nome, 'text', 'required')}<label>Categoria<select name="cat">${opt(CATS, i.cat)}</select></label>${fld('valor', 'Valor pago (R$)', i.valor, 'text', 'inputmode="decimal" required')}${fld('qtd', 'Quantidade comprada', i.qtd, 'text', 'inputmode="decimal" required')}<label>Unidade<select name="un">${opt(Object.keys(U), i.un)}</select></label>${fld('data', 'Data da compra', i.data, 'date')}</div><p id="previa"></p><button class="pri">Salvar insumo</button></form></details>
+  ${fld('busca', 'Pesquisar por nome ou categoria', busca)}<p></p>
+  <div id="ti">${[...S.ins].sort((a, b) => a.nome.localeCompare(b.nome)).map((i) => `<article class="c" data-f="${esc((i.nome + ' ' + i.cat).toLowerCase())}"><h2>${esc(i.nome)}</h2><small>${esc(i.cat)}</small><span class="unit">${R(unit(i), 4)} <small>por ${U[i.un][0]}</small></span><div>Compra: ${R(i.valor)} por ${i.qtd} ${i.un}</div><small>${(i.hist || []).slice(-3).map((h) => `Antes de ${h.data}: ${R(h.valor)}`).join('<br>')}</small><div class="acoes">${btn('ei', 'Atualizar preço', i.id)}${btn('di', 'Excluir', i.id)}</div></article>`).join('') || '<p>Nenhum insumo ainda. Cadastre o primeiro acima.</p>'}</div>`;
+};
+document.addEventListener('input', (e) => {
+  const f = e.target.closest('#fi');
+  if (!f) return;
+  const v = num(f.valor.value), q = num(f.qtd.value), u = U[f.un.value];
+  $('#previa').textContent = v && q ? `Custo: ${R(v / (q * u[1]), 4)} por ${u[0]}` : '';
+});
+const saida = out;
+out = function () {
+  saida();
+  if (!$('#resumo')) $('#m').insertAdjacentHTML('beforeend', '<div id="resumo"></div>');
+  const x = prat(P);
+  $('#resumo').innerHTML = `<span>Custo<b>${R(x.k)}</b></span><span>Venda direta<b>${R(x.pd)}</b></span><span>iFood<b>${R(x.pf)}</b></span>${btn('sp', 'Salvar produto', '', 'pri')}`;
+};
+const desenharAntes = draw;
+draw = function () {
+  desenharAntes();
+  if (tab != 'Configurações') return;
+  for (const [campo, titulo] of [['loja', 'Loja e preços'], ['com', 'Taxas do iFood'], ['extra', 'Operação']])
+    $(`#fc [name="${campo}"]`)?.closest('label').insertAdjacentHTML('beforebegin', `<h3 class="grupo">${titulo}</h3>`);
+};
+draw();
+</script>
 </body>
 </html>
