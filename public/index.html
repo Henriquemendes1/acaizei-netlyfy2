@@ -991,5 +991,63 @@ draw = function () {
 };
 draw();
 </script>
+<script>
+// Leitura de nota: foto -> itens para conferir -> cadastro ou atualização
+let nota = [], lendo = false;
+const limpo = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const telaInsumos = V.Insumos;
+V.Insumos = () => `<div class="c"><h2>📷 Ler notinha</h2><label>Tire uma foto ou escolha da galeria<input type="file" id="foto" accept="image/*"></label><p>${lendo ? 'Lendo a nota…' : 'Nada é salvo antes de você conferir.'}</p>
+  ${nota.map((n, k) => `<div class="c"><div class="gr">
+    <label>O que fazer<select data-nf="${k}" data-c="alvo">${opt([['', 'Cadastrar novo'], ['x', 'Ignorar'], ...S.ins.map((i) => [i.id, `Atualizar: ${i.nome}`])], n.alvo)}</select></label>
+    <label>Nome<input data-nf="${k}" data-c="nome" value="${esc(n.nome)}"></label>
+    <label>Valor pago (R$)<input data-nf="${k}" data-c="valor" value="${n.valor}" inputmode="decimal"></label>
+    <label>Quantidade total<input data-nf="${k}" data-c="qtd" value="${n.qtd}" inputmode="decimal"></label>
+    <label>Unidade<select data-nf="${k}" data-c="un">${opt(Object.keys(U), n.un)}</select></label></div>
+    ${n.duvida ? '<p class="av">Confira este item: algo não ficou claro na foto.</p>' : ''}</div>`).join('')}
+  ${nota.length ? btn('nf-salvar', 'Salvar itens conferidos', '', 'pri') + ' ' + btn('nf-limpar', 'Cancelar') : ''}</div>` + telaInsumos();
+async function lerNota(arquivo) {
+  lendo = true; draw();
+  try {
+    const img = await createImageBitmap(arquivo), f = Math.min(1, 1800 / Math.max(img.width, img.height));
+    const c = Object.assign(document.createElement('canvas'), { width: img.width * f, height: img.height * f });
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const r = await fetch('/api/nota', { method: 'POST', headers: { 'x-senha': encodeURIComponent(localStorage.aczS || '') }, body: JSON.stringify({ imagem: c.toDataURL('image/jpeg', 0.85).split(',')[1] }) });
+    if (!r.ok) throw new Error(await r.text());
+    nota = (await r.json()).map((n) => ({
+      nome: String(n.nome || ''), valor: num(n.valor), qtd: num(n.qtd), un: U[n.un] ? n.un : 'un',
+      cat: CATS.includes(n.cat) ? n.cat : 'Outros', duvida: !!n.duvida,
+      alvo: S.ins.find((i) => limpo(i.nome) == limpo(n.nome))?.id || '',
+    }));
+    if (!nota.length) msg('Nenhum item encontrado.');
+  } catch (e) {
+    msg('Não consegui ler a nota. Tente uma foto mais nítida.');
+  }
+  lendo = false; draw();
+}
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id == 'foto' && t.files[0]) return lerNota(t.files[0]);
+  if (t.dataset.nf) nota[t.dataset.nf][t.dataset.c] = ['valor', 'qtd'].includes(t.dataset.c) ? num(t.value) : t.value;
+});
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-a]')?.dataset.a;
+  if (!a?.startsWith('nf-')) return;
+  e.stopPropagation();
+  if (a == 'nf-salvar') {
+    const itens = nota.filter((n) => n.alvo != 'x');
+    const ruim = itens.find((n) => !n.nome.trim() || !n.valor || !n.qtd || (ins(n.alvo) && U[ins(n.alvo).un][0] != U[n.un][0]));
+    if (ruim) return msg(`Confira nome, valor, quantidade e unidade de: ${ruim.nome}`);
+    const data = new Date().toISOString().slice(0, 10);
+    for (const n of itens) {
+      const o = ins(n.alvo), novos = { valor: n.valor, qtd: n.qtd, un: n.un, data };
+      if (o) { (o.hist = o.hist || []).push({ data: hoje(), valor: o.valor }); Object.assign(o, novos); }
+      else S.ins.push({ id: id(), nome: n.nome.trim(), cat: n.cat, ...novos, hist: [] });
+    }
+    save(`${itens.length} insumo(s) salvo(s)`);
+  }
+  nota = []; draw();
+}, true);
+draw();
+</script>
 </body>
 </html>
